@@ -35,5 +35,17 @@ This document records the provenance and verification status of every mapping ta
 - [x] Numerals (`০`–`৯`) & punctuation (`।`, `॥`, `৳`, curly quotes, dashes) verified in tables.
 - [x] All 10 kars, kar ligatures, phalaas, first-half, second-half, and atomic conjuncts mapped with variant splits (`Bijoy52` vs `SutonnyMJ`).
 - [x] Conflicting items (`²`, `è`, `ÿ`, `¹`, `æ`, `ø`, `Í`, `Ð`, `¤ú`/`¤c`) documented and verified by unit tests.
-- [ ] Full runtime conversion engine & reordering verification (Phase 3 & Phase 4).
+- [x] Complex Bangla character processing verified across reph, rakaar, phalaas, 3-/4-character conjuncts, PDF/C1/PUA artifacts, and ambiguous sequences (`complex_test.go`).
 - [ ] Independent end-to-end sample fixtures & round-trip tests (Phase 7).
+
+---
+
+## 4. Unsupported Combinations & Known Lossy Cases
+
+- **Unmapped Unicode Bengali block code points** (preserved verbatim in permissive mode; rejected in strict mode):
+  - `ঀ` (`U+0980`), `ঌ` (`U+098C`), `ঽ` (`U+09BD`), `ৄ` (`U+09C4`), `ৠ`–`ৣ` (`U+09E0`–`U+09E3`), Assamese `ৰ`/`ৱ` (`U+09F0`–`U+09F1`), and historical currency/symbol marks (`U+09F2`, `U+09F4`–`U+09FE`).
+- **SutonnyMJ-absent rare conjuncts**:
+  - Combinations with no dedicated SutonnyMJ ligature or half-form (e.g., `ণ্ঢ`, `ক্ফ`) fall back to explicit visible `&` (*hasanta*) in `UnicodeToBijoy` (`K&d`).
+  - `Avro`/`poriborton` legacy quirks `Kè` (`ক্ন`), `nœ` (`হ্ণ`), and `ÿ` (`ড়্গ`) differ from standard SutonnyMJ `œ` (`্ন`), `è` (`্ণ`), and `ÿ` (`ক্ষ`).
+- **Lossy round-trips**:
+  - Classic vs modern aliases (`¶`/`ÿ`, `š—`/`šÍ`, `i“`/`iæ`, `cj¬x`/`cjøx`), wide/narrow kar aliases (`oz`/`o–`), and curly/straight dash collapses (`–`/`—` → `Ñ`) normalize to canonical forms during round-tripping.

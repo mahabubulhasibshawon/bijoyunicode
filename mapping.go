@@ -650,7 +650,7 @@ func init() {
 	for _, r := range []rune{'Í', 'æ', 'ø', 'Ð', '÷'} {
 		setFlag(r, flagConsStart|flagLetterStart)
 	}
-	for _, r := range []rune{'—', '@', '\u2212'} {
+	for _, r := range []rune{'—', '@', '\u2212', '‘', '’'} {
 		setFlag(r, flagLetterStart)
 	}
 	for _, r := range []rune{'¨', 'ª', 'Ö', '«', '^', 'Ÿ', '¡', '¦', '¢', '£', '¥', '§', '¬', '\u00AD', 'œ', 'è', 'ú', '‹', 'Œ', '¿', '\u2212'} {
