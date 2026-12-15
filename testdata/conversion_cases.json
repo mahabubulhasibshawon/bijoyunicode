@@ -1,0 +1,174 @@
+[
+  {
+    "id": "empty-b2u",
+    "category": "empty",
+    "direction": "bijoy-to-unicode",
+    "variant": "auto",
+    "input": "",
+    "expected": "",
+    "round_trip": true
+  },
+  {
+    "id": "empty-u2b",
+    "category": "empty",
+    "direction": "unicode-to-bijoy",
+    "variant": "auto",
+    "input": "",
+    "expected": "",
+    "round_trip": true
+  },
+  {
+    "id": "independent-vowels",
+    "category": "vowels",
+    "direction": "bijoy-to-unicode",
+    "variant": "auto",
+    "input": "A Av B C D E F G H I J",
+    "expected": "অ আ ই ঈ উ ঊ ঋ এ ঐ ও ঔ",
+    "round_trip": true
+  },
+  {
+    "id": "all-consonants",
+    "category": "consonants",
+    "direction": "unicode-to-bijoy",
+    "variant": "auto",
+    "input": "ক খ গ ঘ ঙ চ ছ জ ঝ ঞ ট ঠ ড ঢ ণ ত থ দ ধ ন প ফ ব ভ ম য র ল শ ষ স হ ড় ঢ় য় ৎ ং ঃ ঁ",
+    "expected": "K L M N O P Q R S T U V W X Y Z _ ` a b c d e f g h i j k l m n o p q r s t u",
+    "round_trip": true
+  },
+  {
+    "id": "vowel-signs-kars",
+    "category": "kars",
+    "direction": "unicode-to-bijoy",
+    "variant": "bijoy52",
+    "input": "কা কি কী কু কূ কৃ কে কৈ কো কৌ গু শু হু হৃ রু রূ তু নু ড়ু",
+    "expected": "Kv wK Kx Kz K~ K… †K ˆK †Kv †KŠ ¸ ï û ü iæ iƒ Zz by oz",
+    "round_trip": true
+  },
+  {
+    "id": "common-conjuncts",
+    "category": "conjuncts",
+    "direction": "bijoy-to-unicode",
+    "variant": "bijoy52",
+    "input": "cv°v A‡±vei i³ µg jÿ e· `y» fMœ MÖn A¼ A½ D”P B”Qv j¾v Ávb AÂj gÄzi PÆMÖvg AvÇv NÈv LÐ DÌvb AvZ¥v cÎ D‡Ïk¨ hy× D™¢e cÙ AšÍi MÖš’ Avb›` eÜy DbœZ Rb¥",
+    "expected": "পাক্কা অক্টোবর রক্ত ক্রম লক্ষ বক্স দুগ্ধ ভগ্ন গ্রহ অঙ্ক অঙ্গ উচ্চ ইচ্ছা লজ্জা জ্ঞান অঞ্চল মঞ্জুর চট্টগ্রাম আড্ডা ঘণ্টা খণ্ড উত্থান আত্মা পত্র উদ্দেশ্য যুদ্ধ উদ্ভব পদ্ম অন্তর গ্রন্থ আনন্দ বন্ধু উন্নত জন্ম",
+    "round_trip": true
+  },
+  {
+    "id": "complex-conjuncts",
+    "category": "complex-conjuncts",
+    "direction": "unicode-to-bijoy",
+    "variant": "bijoy52",
+    "input": "সৌক্ষ্ম্য বৈচিত্র্য স্বাতন্ত্র্য ব্যঙ্গ্যোক্তি বক্ত্র জলোচ্ছ্বাস উজ্জ্বল সম্ভ্রম আকাঙ্ক্ষা সান্ত্বনা অস্তিত্ব স্ক্রিন নিষ্ক্রিয় সম্প্রদায়",
+    "expected": "†mŠ²¨ ˆewPÎ¨ ¯^vZš¿¨ e¨‡½¨vw³ e³« R‡jv”Q¡vm D¾¡j m¤£g AvKv•ÿv mvšÍ¡bv Aw¯ÍZ¡ w¯Œb wbw®Œq m¤úª`vq",
+    "round_trip": true
+  },
+  {
+    "id": "reph-positions",
+    "category": "reph",
+    "direction": "bijoy-to-unicode",
+    "variant": "auto",
+    "input": "Kg© cieZx© cieZ©x KZ…©cÿ KZ©…cÿ Dchy©³ Dch©y³ A‡_v©‡cwWK A‡_©v‡cwWK ch©šÍ Kvh©¨ Av`ª©",
+    "expected": "কর্ম পরবর্তী পরবর্তী কর্তৃপক্ষ কর্তৃপক্ষ উপর্যুক্ত উপর্যুক্ত অর্থোপেডিক অর্থোপেডিক পর্যন্ত কার্য্য আর্দ্র",
+    "round_trip": false
+  },
+  {
+    "id": "rakaar-and-phalaa",
+    "category": "rakaar-phalaa",
+    "direction": "unicode-to-bijoy",
+    "variant": "bijoy52",
+    "input": "প্রথম গ্রাম ফ্রী শ্রমিক ভ্রমণ ব্রত হ্রদ বিদ্যুৎ ব্যুরো র\u200D্যাব স্বদেশ ধ্বংস বিশ্ব জ্বর ত্বক জন্ম স্মরণ প্রশ্ন উন্নত স্নান প্লাবন পল্লী",
+    "expected": "cÖ_g MÖvg d«x kªwgK ågY eªZ nª` we`y¨r ey¨‡iv i¨ve ¯^‡`k aŸsm wek¦ R¡i Z¡K Rb¥ ¯§iY cÖkœ DbœZ mœvb cøveb cjøx",
+    "round_trip": true
+  },
+  {
+    "id": "numerals-punctuation-symbols",
+    "category": "numerals-punctuation",
+    "direction": "bijoy-to-unicode",
+    "variant": "auto",
+    "input": "0123456789 $500 ÒnvÓ ÔnvÕ 1Ñ5 kvšÍ\\ (K) 30° 1½ 3 × 4 10 ÷ 2 © 2026 • item",
+    "expected": "০১২৩৪৫৬৭৮৯ ৳৫০০ “হা” ‘হা’ ১—৫ শান্ত॥ (ক) ৩০° ১½ ৩ × ৪ ১০ ÷ ২ © ২০২৬ • রঃবস",
+    "round_trip": false
+  },
+  {
+    "id": "english-preserved-u2b",
+    "category": "english",
+    "direction": "unicode-to-bijoy",
+    "variant": "auto",
+    "input": "Hello world! Go 1.22 is fast.",
+    "expected": "Hello world! Go 1.22 is fast.",
+    "round_trip": false
+  },
+  {
+    "id": "mixed-bangla-english-u2b",
+    "category": "mixed",
+    "direction": "unicode-to-bijoy",
+    "variant": "auto",
+    "input": "আমার Go library ব্যবহার করুন এবং JSON ও REST API তৈরি করুন।",
+    "expected": "Avgvi Go library e¨envi Kiæb Ges JSON I REST API ˆZwi Kiæb|",
+    "round_trip": false
+  },
+  {
+    "id": "urls-and-emails-b2u",
+    "category": "urls-emails",
+    "direction": "bijoy-to-unicode",
+    "variant": "auto",
+    "input": "wVKvbv: https://example.com/a/b?x=1 Ges www.example.org I dev.user+tag@sub.example.com|",
+    "expected": "ঠিকানা: https://example.com/a/b?x=1 এবং www.example.org ও dev.user+tag@sub.example.com।",
+    "round_trip": true
+  },
+  {
+    "id": "whitespace-tabs-newlines",
+    "category": "whitespace",
+    "direction": "bijoy-to-unicode",
+    "variant": "auto",
+    "input": "  Avwg\t\tZzwg  \n\n\tAvgiv   Zviv\r\n",
+    "expected": "  আমি\t\tতুমি  \n\n\tআমরা   তারা\r\n",
+    "round_trip": true
+  },
+  {
+    "id": "unknown-chars-permissive",
+    "category": "unknown",
+    "direction": "bijoy-to-unicode",
+    "variant": "auto",
+    "input": "Avwg 😀 € → ৄ বাংলা",
+    "expected": "আমি 😀 € → ৄ বাংলা",
+    "round_trip": false
+  },
+  {
+    "id": "ambiguous-contextual-b2u",
+    "category": "ambiguous",
+    "direction": "bijoy-to-unicode",
+    "variant": "auto",
+    "input": "AvÍv AšÍi wbæ Kiæb †øn cøveb LÐ 10 Ð 20 ¶ AvKv•¶v • 10",
+    "expected": "আত্মা অন্তর নিম্ন করুন স্নেহ প্লাবন খণ্ড ১০ – ২০ ¶ আকাঙ্ক্ষা • ১০",
+    "round_trip": false
+  },
+  {
+    "id": "variant-bijoy52-u2b",
+    "category": "variant",
+    "direction": "unicode-to-bijoy",
+    "variant": "bijoy52",
+    "input": "শিক্ষা অন্তর রুমাল খণ্ড পল্লী আত্মা সম্পদ কূ",
+    "expected": "wkÿv AšÍi iægvj LÐ cjøx AvZ¥v m¤ú` K~",
+    "round_trip": true
+  },
+  {
+    "id": "variant-sutonny-classic-u2b",
+    "category": "variant",
+    "direction": "unicode-to-bijoy",
+    "variant": "sutonny-mj",
+    "input": "শিক্ষা অন্তর রুমাল খণ্ড পল্লী আত্মা সম্পদ কূ",
+    "expected": "wk¶v Aš—i i“gvj LÊ cj¬x AvÍv m¤c` K‚",
+    "round_trip": true
+  },
+  {
+    "id": "normalized-nfc-b2u",
+    "category": "normalization",
+    "direction": "bijoy-to-unicode",
+    "variant": "auto",
+    "normalize": true,
+    "input": "evwo Avlvp Avqbv i¨ve",
+    "expected": "বা\u09A1\u09BCি আষা\u09A2\u09BC আ\u09AF\u09BCনা র\u200D্যাব",
+    "round_trip": false
+  }
+]

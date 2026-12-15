@@ -1,0 +1,14 @@
+# Independent Unicode Bengali -> Bijoy 52 test samples
+# Format: <unicode>\t<expected_bijoy>
+আমার সোনার বাংলা, আমি তোমায় ভালবাসি।	Avgvi †mvbvi evsjv, Avwg †Zvgvq fvjevwm|
+বাংলাদেশ একটি স্বাধীন ও সার্বভৌম প্রজাতন্ত্র।	evsjv‡`k GKwU ¯^vaxb I mve©‡fŠg cÖRvZš¿|
+আজ ২১শে ফেব্রুয়ারি, আন্তর্জাতিক মাতৃভাষা দিবস।	AvR 21‡k †deªæqvwi, AvšÍRv©wZK gvZ…fvlv w`em|
+মোট মূল্য: ১,২৫০.৫০ টাকা (৳১২৫০.৫০)	†gvU g~j¨: 1,250.50 UvKv ($1250.50)
+তিনি বললেন, “আমি কাল আসব।”	wZwb ej‡jb, ÒAvwg Kvj Avme|Ó
+আমি PDF ফাইলটি Word এ খুলেছি।	Avwg PDF dvBjwU Word G Ly‡jwQ|
+ক্ষুদ্র ও মাঝারি শিল্প প্রতিষ্ঠানের ঋণ সুবিধা	ÿy`ª I gvSvwi wkí cÖwZôv‡bi FY myweav
+স্বাস্থ্য ও পরিবার কল্যাণ মন্ত্রণালয়	¯^v¯’¨ I cwievi Kj¨vY gš¿Yvjq
+র‍্যাব সদস্যরা ঘটনাস্থলে উপস্থিত ছিলেন।	i¨ve m`m¨iv NUbv¯’‡j Dcw¯’Z wQ‡jb|
+বিদ্যুৎ, গ্যাস ও পানির বিল পরিশোধ করুন।	we`y¨r, M¨vm I cvwbi wej cwi‡kva Kiæb|
+স্মার্টফোন অ্যাপ্লিকেশন ও কম্পিউটার	¯§vU©‡dvb A¨vwcø‡Kkb I Kw¤úDUvi
+গুরুত্বপূর্ণ নির্দেশনা ও কর্তৃপক্ষ	¸iæZ¡c~Y© wb‡`©kbv I KZ…©cÿ

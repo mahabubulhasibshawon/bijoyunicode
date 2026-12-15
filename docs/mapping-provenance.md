@@ -36,7 +36,7 @@ This document records the provenance and verification status of every mapping ta
 - [x] All 10 kars, kar ligatures, phalaas, first-half, second-half, and atomic conjuncts mapped with variant splits (`Bijoy52` vs `SutonnyMJ`).
 - [x] Conflicting items (`²`, `è`, `ÿ`, `¹`, `æ`, `ø`, `Í`, `Ð`, `¤ú`/`¤c`) documented and verified by unit tests.
 - [x] Complex Bangla character processing verified across reph, rakaar, phalaas, 3-/4-character conjuncts, PDF/C1/PUA artifacts, and ambiguous sequences (`complex_test.go`).
-- [ ] Independent end-to-end sample fixtures & round-trip tests (Phase 7).
+- [x] Independent end-to-end sample fixtures & round-trip tests (Phase 7).
 
 ---
 

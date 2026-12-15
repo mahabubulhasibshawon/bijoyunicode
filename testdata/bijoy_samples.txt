@@ -1,0 +1,14 @@
+# Independent Bijoy (SutonnyMJ / Bijoy 52) -> Unicode Bengali test samples
+# Format: <bijoy>\t<expected_unicode>
+Avgvi †mvbvi evsjv, Avwg †Zvgvq fvjevwm|	আমার সোনার বাংলা, আমি তোমায় ভালবাসি।
+evsjv‡`k GKwU ¯^vaxb I mve©‡fŠg cÖRvZš¿|	বাংলাদেশ একটি স্বাধীন ও সার্বভৌম প্রজাতন্ত্র।
+AvR 21‡k †deªæqvwi, AvšÍRv©wZK gvZ…fvlv w`em|	আজ ২১শে ফেব্রুয়ারি, আন্তর্জাতিক মাতৃভাষা দিবস।
+†gvU g~j¨: 1,250.50 UvKv ($1250.50)	মোট মূল্য: ১,২৫০.৫০ টাকা (৳১২৫০.৫০)
+wZwb ej‡jb, ÒAvwg Kvj Avme|Ó	তিনি বললেন, “আমি কাল আসব।”
+i¨ve m`m¨iv NUbv¯’‡j Dcw¯’Z wQ‡jb|	র‍্যাব সদস্যরা ঘটনাস্থলে উপস্থিত ছিলেন।
+we`y¨r, M¨vm I cvwbi wej cwi‡kva Kiæb|	বিদ্যুৎ, গ্যাস ও পানির বিল পরিশোধ করুন।
+wkÿv_x©‡`i cixÿvi djvdj cÖKvwkZ n‡q‡Q|	শিক্ষার্থীদের পরীক্ষার ফলাফল প্রকাশিত হয়েছে।
+D¾¡j fwel¨r Mo‡Z Avgv‡`i HK¨e× n‡Z n‡e|	উজ্জ্বল ভবিষ্যৎ গড়তে আমাদের ঐক্যবদ্ধ হতে হবে।
+K…òP~ov dz‡j dz‡j jvj n‡q Av‡Q|	কৃষ্ণচূড়া ফুলে ফুলে লাল হয়ে আছে।
+Avgvi mvBU https://bangla.gov.bd/info?id=10 Ges †hvMv‡hvM contact@example.org|	আমার সাইট https://bangla.gov.bd/info?id=10 এবং যোগাযোগ contact@example.org।
+MYcÖRvZš¿x evsjv‡`k miKvi\twkÿv gš¿Yvjq	গণপ্রজাতন্ত্রী বাংলাদেশ সরকার\tশিক্ষা মন্ত্রণালয়
