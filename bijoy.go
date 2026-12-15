@@ -67,7 +67,13 @@ func bijoyToUnicodeInternal(input string, cfg config) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	out := reorderBijoyAtoms(atoms)
+	out, err := reorderBijoyAtoms(atoms, cfg)
+	if err != nil {
+		return "", err
+	}
+	if cfg.normalize {
+		out = normalizeBengali(out)
+	}
 	return out, nil
 }
 
@@ -180,7 +186,13 @@ func tokenizeBijoy(input string, cfg config) ([]b2uAtom, error) {
 				continue
 
 			case ctxIiOrTma:
-				if lastLive == runeHasanta {
+				if cfg.variant == SutonnyMJ {
+					if lastIsBangla() {
+						pushLiveString("ত্ম")
+					} else {
+						pushOpaque(folded)
+					}
+				} else if lastLive == runeHasanta {
 					pushLive('ত')
 				} else if lastIsBangla() {
 					pushLiveString("ত্ম")
@@ -200,7 +212,13 @@ func tokenizeBijoy(input string, cfg config) ([]b2uAtom, error) {
 				continue
 
 			case ctxUOrMna:
-				if lastLive == runeRa {
+				if cfg.variant == SutonnyMJ {
+					if lastIsBangla() {
+						pushLiveString("ম্ন")
+					} else {
+						pushOpaque(folded)
+					}
+				} else if lastLive == runeRa {
 					pushLive(runeUKar)
 				} else if lastIsBangla() {
 					pushLiveString("ম্ন")
@@ -211,7 +229,9 @@ func tokenizeBijoy(input string, cfg config) ([]b2uAtom, error) {
 				continue
 
 			case ctxLaOrSna:
-				if lastIsConsOrHas() {
+				if cfg.variant == SutonnyMJ {
+					pushLiveString("স্ন")
+				} else if lastIsConsOrHas() {
 					pushLiveString("্ল")
 				} else {
 					pushLiveString("স্ন")
@@ -220,7 +240,7 @@ func tokenizeBijoy(input string, cfg config) ([]b2uAtom, error) {
 				continue
 
 			case ctxNdaOrDash:
-				if lastIsBangla() {
+				if cfg.variant != SutonnyMJ && lastIsBangla() {
 					pushLiveString("ণ্ড")
 				} else {
 					pushOpaque('–')
@@ -376,6 +396,14 @@ func tokenizeBijoy(input string, cfg config) ([]b2uAtom, error) {
 				ok = isBanglaVowelLetter(lastLive) || lastLive == runeUKar || lastLive == runeUuKar || lastLive == runeRiKar
 			}
 			if !ok {
+				if cfg.strictMode && folded != '\u2212' && folded != '\u00AD' {
+					return nil, &ConversionError{
+						Op:       "BijoyToUnicode",
+						Position: i,
+						Sequence: string(r),
+						Err:      ErrUnrecognizedSequence,
+					}
+				}
 				pushOpaque(folded)
 				i += size
 				continue
@@ -383,6 +411,14 @@ func tokenizeBijoy(input string, cfg config) ([]b2uAtom, error) {
 		} else if flags&flagFirstHalf != 0 {
 			nf := lookupBijoyFlags(nextFolded)
 			if nf&flagLetterStart == 0 {
+				if cfg.strictMode && folded != '”' && folded != '•' {
+					return nil, &ConversionError{
+						Op:       "BijoyToUnicode",
+						Position: i,
+						Sequence: string(r),
+						Err:      ErrUnrecognizedSequence,
+					}
+				}
 				pushOpaque(folded)
 				i += size
 				continue
@@ -395,8 +431,8 @@ func tokenizeBijoy(input string, cfg config) ([]b2uAtom, error) {
 			continue
 		}
 
-		// Unmapped rune: preserve in permissive mode; fail in strict mode for non-ASCII/unexpected tokens.
-		if cfg.strictMode && !isWhitespaceRune(r) && !isBanglaBlockRune(r) && r != runeZWJ && r != runeZWNJ && !isASCIIPunctOrControlAllowed(r) {
+		// Unmapped rune: preserve in permissive mode; fail in strict mode for unmapped/control tokens.
+		if cfg.strictMode && !isWhitespaceRune(r) && !isBanglaBlockRune(r) && r != runeZWJ && r != runeZWNJ && !isASCIIPrintable(r) {
 			return nil, &ConversionError{
 				Op:       "BijoyToUnicode",
 				Position: i,
@@ -411,7 +447,7 @@ func tokenizeBijoy(input string, cfg config) ([]b2uAtom, error) {
 	return atoms, nil
 }
 
-func reorderBijoyAtoms(atoms []b2uAtom) string {
+func reorderBijoyAtoms(atoms []b2uAtom, cfg config) (string, error) {
 	n := len(atoms)
 	out := make([]rune, 0, n+(n>>1)+8)
 	lastClusterStart := -1
@@ -497,6 +533,14 @@ func reorderBijoyAtoms(atoms []b2uAtom) string {
 				j++
 			}
 			if !isConsAt(j) {
+				if cfg.strictMode {
+					return "", &ConversionError{
+						Op:       "BijoyToUnicode",
+						Position: -1,
+						Sequence: string(a.r),
+						Err:      ErrUnrecognizedSequence,
+					}
+				}
 				out = append(out, a.r)
 				if chandra {
 					out = append(out, runeChandra)
@@ -592,7 +636,7 @@ func reorderBijoyAtoms(atoms []b2uAtom) string {
 	for _, r := range out {
 		sb.WriteRune(r)
 	}
-	return sb.String()
+	return sb.String(), nil
 }
 
 func peekFoldedRune(s string, idx int) (raw rune, folded rune) {
@@ -651,7 +695,7 @@ func isTrailingASCIIPunct(r rune) bool {
 	}
 }
 
-func isASCIIPunctOrControlAllowed(r rune) bool {
+func isASCIIPrintable(r rune) bool {
 	return r >= 0x20 && r <= 0x7E
 }
 

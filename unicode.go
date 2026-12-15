@@ -32,6 +32,9 @@ type bijoyGlyph struct {
 }
 
 func unicodeToBijoyInternal(input string, cfg config) (string, error) {
+	if cfg.normalize {
+		input = normalizeBengali(input)
+	}
 	u := foldUnicodeRunes(input)
 	m := len(u)
 	if m == 0 {
