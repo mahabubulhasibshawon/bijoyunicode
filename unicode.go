@@ -79,6 +79,8 @@ func unicodeToBijoyInternal(input string, cfg config) (string, error) {
 	}
 
 	cons := make([]rune, 0, 6)
+	glyphsBuf := make([]bijoyGlyph, 0, 8)
+	modsBuf := make([]byte, 0, 8)
 	for i := 0; i < m; {
 		c := u[i]
 
@@ -137,20 +139,34 @@ func unicodeToBijoyInternal(input string, cfg config) (string, error) {
 				}
 			}
 
-			var mods strings.Builder
+			modsBuf = modsBuf[:0]
 			if chandraFirst {
-				mods.WriteByte('u')
+				modsBuf = append(modsBuf, 'u')
 			}
 			for at(i) == runeAnusvara || at(i) == runeVisarga || at(i) == runeChandra {
-				mods.WriteByte(encodeModifier(at(i)))
+				modsBuf = append(modsBuf, encodeModifier(at(i)))
 				i++
 			}
 
-			syllable, err := encodeSyllable(cons, hasRef, kar, mods.String(), finalHas, cfg, atWordStart())
-			if err != nil {
-				return "", err
+			wordStart := atWordStart()
+			if len(cons) == 1 {
+				lastOut, err := writeSingleConsonantSyllable(&out, cons[0], hasRef, kar, modsBuf, finalHas, cfg, wordStart)
+				if err != nil {
+					return "", err
+				}
+				lastOutRune = lastOut
+				hasLastOut = true
+			} else {
+				glyphsBuf = buildClusterGlyphs(glyphsBuf[:0], cons, cfg.variant)
+				lastOut, err := writeMultiConsonantSyllable(&out, cons, glyphsBuf, hasRef, kar, modsBuf, finalHas, cfg, wordStart)
+				if err != nil {
+					return "", err
+				}
+				if lastOut != 0 {
+					lastOutRune = lastOut
+					hasLastOut = true
+				}
 			}
-			writeStr(syllable)
 			continue
 		}
 
@@ -316,9 +332,122 @@ func encodeStandaloneKar(r rune, wordStart bool) string {
 	}
 }
 
-func encodeSyllable(cons []rune, hasRef bool, kar rune, mods string, finalHas bool, cfg config, wordStart bool) (string, error) {
+func writeSingleConsonantSyllable(out *strings.Builder, c0 rune, hasRef bool, kar rune, mods []byte, finalHas bool, cfg config, wordStart bool) (rune, error) {
 	classic := cfg.variant == SutonnyMJ
-	glyphs := buildClusterGlyphs(cons, cfg.variant)
+	g := unicodeConsonants[c0]
+	var pre, post rune
+	var extraPost rune
+
+	if kar != 0 {
+		switch kar {
+		case runeIKar:
+			pre = 'w'
+		case runeEKar, runeOKar, runeOuKar:
+			if wordStart {
+				pre = '†'
+			} else {
+				pre = '‡'
+			}
+			if kar == runeOKar {
+				post = 'v'
+			} else if kar == runeOuKar {
+				post = 'Š'
+			}
+		case runeOiKar:
+			if wordStart {
+				pre = 'ˆ'
+			} else {
+				pre = '‰'
+			}
+		case runeAaKar:
+			post = 'v'
+		case runeIiKar:
+			post = 'x'
+		case runeAuLength:
+			post = 'Š'
+		case runeUKar:
+			switch c0 {
+			case 'গ':
+				g = '¸'
+			case 'শ':
+				g = 'ï'
+			case 'হ':
+				g = 'û'
+			case runeRa:
+				if classic {
+					post = '“'
+				} else {
+					post = 'æ'
+				}
+			case runeRra, runeRrha:
+				if classic {
+					post = '–'
+				} else {
+					post = 'z'
+				}
+			default:
+				if wideKarConsonants[c0] {
+					post = 'y'
+				} else {
+					post = 'z'
+				}
+			}
+		case runeUuKar:
+			if c0 == runeRa {
+				post = 'ƒ'
+			} else if classic && !wideKarConsonants[c0] {
+				post = '‚'
+			} else {
+				post = '~'
+			}
+		case runeRiKar:
+			if c0 == 'হ' {
+				g = 'ü'
+			} else if wideKarConsonants[c0] {
+				post = '„'
+			} else {
+				post = '…'
+			}
+		default:
+			if cfg.strictMode {
+				return 0, &ConversionError{Op: "UnicodeToBijoy", Position: -1, Sequence: string(kar), Err: ErrUnrecognizedSequence}
+			}
+			extraPost = kar
+		}
+	}
+
+	var lastOut rune
+	if pre != 0 {
+		out.WriteRune(pre)
+		lastOut = pre
+	}
+	out.WriteRune(g)
+	lastOut = g
+	if post != 0 {
+		out.WriteRune(post)
+		lastOut = post
+	}
+	if extraPost != 0 {
+		out.WriteRune(extraPost)
+		lastOut = extraPost
+	}
+	if hasRef {
+		out.WriteRune('©')
+		lastOut = '©'
+	}
+	if len(mods) > 0 {
+		out.Write(mods)
+		lastOut = rune(mods[len(mods)-1])
+	}
+	if finalHas {
+		out.WriteByte('&')
+		lastOut = '&'
+	}
+	return lastOut, nil
+}
+
+func writeMultiConsonantSyllable(out *strings.Builder, cons []rune, glyphs []bijoyGlyph, hasRef bool, kar rune, mods []byte, finalHas bool, cfg config, wordStart bool) (rune, error) {
+	classic := cfg.variant == SutonnyMJ
 	lastIdx := len(glyphs) - 1
 	endsYa := len(glyphs) > 1 && glyphs[lastIdx].code == "¨"
 
@@ -330,34 +459,35 @@ func encodeSyllable(cons []rune, hasRef bool, kar rune, mods string, finalHas bo
 	}
 	karGlyph := &glyphs[karGlyphIdx]
 
-	var pre, post string
+	var pre, post rune
+	var extraPost rune
 	if kar != 0 {
 		switch kar {
 		case runeIKar:
-			pre = "w"
+			pre = 'w'
 		case runeEKar, runeOKar, runeOuKar:
 			if wordStart {
-				pre = "†"
+				pre = '†'
 			} else {
-				pre = "‡"
+				pre = '‡'
 			}
 			if kar == runeOKar {
-				post = "v"
+				post = 'v'
 			} else if kar == runeOuKar {
-				post = "Š"
+				post = 'Š'
 			}
 		case runeOiKar:
 			if wordStart {
-				pre = "ˆ"
+				pre = 'ˆ'
 			} else {
-				pre = "‰"
+				pre = '‰'
 			}
 		case runeAaKar:
-			post = "v"
+			post = 'v'
 		case runeIiKar:
-			post = "x"
+			post = 'x'
 		case runeAuLength:
-			post = "Š"
+			post = 'Š'
 		case runeUKar:
 			if karGlyph.kind == glyphFull && karGlyph.code == "M" {
 				karGlyph.code = "¸"
@@ -368,79 +498,104 @@ func encodeSyllable(cons []rune, hasRef bool, kar rune, mods string, finalHas bo
 			} else if !endsYa && karCons == 'ত' && karGlyph.kind != glyphFull &&
 				(strings.HasSuffix(karGlyph.code, "Í") || strings.HasSuffix(karGlyph.code, "—")) &&
 				utf8.RuneCountInString(karGlyph.code) <= 2 {
-				runes := []rune(karGlyph.code)
-				karGlyph.code = string(runes[:len(runes)-1]) + "‘"
+				switch karGlyph.code {
+				case "šÍ", "š—":
+					karGlyph.code = "š‘"
+				case "¯Í", "¯—":
+					karGlyph.code = "¯‘"
+				default:
+					runes := []rune(karGlyph.code)
+					karGlyph.code = string(runes[:len(runes)-1]) + "‘"
+				}
 			} else if karCons == runeRa && endsWithRaGlyph(karGlyph.code) {
 				if classic {
-					post = "“"
+					post = '“'
 				} else {
-					post = "æ"
+					post = 'æ'
 				}
 			} else if karCons == runeRra || karCons == runeRrha {
 				if classic {
-					post = "–"
+					post = '–'
 				} else {
-					post = "z"
+					post = 'z'
 				}
 			} else if !endsYa && len(cons) >= 2 && cons[len(cons)-2] == 'ষ' && karCons == 'ণ' {
-				post = "z"
+				post = 'z'
 			} else if wideKarConsonants[karCons] {
-				post = "y"
+				post = 'y'
 			} else {
-				post = "z"
+				post = 'z'
 			}
 		case runeUuKar:
 			if karCons == runeRa && endsWithRaGlyph(karGlyph.code) {
-				post = "ƒ"
+				post = 'ƒ'
 			} else if classic && !wideKarConsonants[karCons] {
-				post = "‚"
+				post = '‚'
 			} else {
-				post = "~"
+				post = '~'
 			}
 		case runeRiKar:
 			if karGlyph.kind == glyphFull && karGlyph.code == "n" {
 				karGlyph.code = "ü"
 			} else if wideKarConsonants[karCons] {
-				post = "„"
+				post = '„'
 			} else {
-				post = "…"
+				post = '…'
 			}
 		default:
 			if cfg.strictMode {
-				return "", &ConversionError{Op: "UnicodeToBijoy", Position: -1, Sequence: string(kar), Err: ErrUnrecognizedSequence}
+				return 0, &ConversionError{Op: "UnicodeToBijoy", Position: -1, Sequence: string(kar), Err: ErrUnrecognizedSequence}
 			}
-			post = string(kar)
+			extraPost = kar
 		}
 	}
 
-	var body strings.Builder
+	var lastOut rune
+	if pre != 0 {
+		out.WriteRune(pre)
+		lastOut = pre
+	}
+
 	belowKar := kar == runeUKar || kar == runeUuKar || kar == runeRiKar
 	for k := range glyphs {
 		if endsYa && k == lastIdx {
-			if belowKar && post != "" {
-				body.WriteString(post)
-				post = ""
+			if belowKar && post != 0 {
+				out.WriteRune(post)
+				lastOut = post
+				post = 0
 			}
 			if hasRef {
-				body.WriteString("©")
+				out.WriteRune('©')
+				lastOut = '©'
 			}
 		}
-		body.WriteString(glyphs[k].code)
+		if glyphs[k].code != "" {
+			out.WriteString(glyphs[k].code)
+			lastOut, _ = utf8.DecodeLastRuneInString(glyphs[k].code)
+		}
 	}
 
-	var result strings.Builder
-	result.Grow(len(pre) + body.Len() + len(post) + len(mods) + 4)
-	result.WriteString(pre)
-	result.WriteString(body.String())
-	result.WriteString(post)
+	if post != 0 {
+		out.WriteRune(post)
+		lastOut = post
+	}
+	if extraPost != 0 {
+		out.WriteRune(extraPost)
+		lastOut = extraPost
+	}
 	if hasRef && !endsYa {
-		result.WriteRune('©')
+		out.WriteRune('©')
+		lastOut = '©'
 	}
-	result.WriteString(mods)
+	if len(mods) > 0 {
+		out.Write(mods)
+		lastOut = rune(mods[len(mods)-1])
+	}
 	if finalHas {
-		result.WriteByte('&')
+		out.WriteByte('&')
+		lastOut = '&'
 	}
-	return result.String(), nil
+	return lastOut, nil
 }
 
 func endsWithRaGlyph(code string) bool {
@@ -448,29 +603,15 @@ func endsWithRaGlyph(code string) bool {
 	return raGlyphSuffixes[last]
 }
 
-func buildClusterGlyphs(cons []rune, variant BijoyVariant) []bijoyGlyph {
+func buildClusterGlyphs(glyphs []bijoyGlyph, cons []rune, variant BijoyVariant) []bijoyGlyph {
 	n := len(cons)
-	glyphs := make([]bijoyGlyph, 0, n)
 	pos := 0
 	fresh := true
 
 	for pos < n {
 		if fresh {
 			if n-pos >= 2 {
-				// Build remaining consonant key joined by hasanta for longest-match trie lookup.
-				var keyBuf strings.Builder
-				maxK := 4
-				if n-pos < maxK {
-					maxK = n - pos
-				}
-				for k := 0; k < maxK; k++ {
-					if k > 0 {
-						keyBuf.WriteRune(runeHasanta)
-					}
-					keyBuf.WriteRune(cons[pos+k])
-				}
-				if val, matchLen, ok := unicodeConjTrie.matchLongest(keyBuf.String()); ok {
-					matchedCount := (utf8.RuneCountInString(keyBuf.String()[:matchLen]) + 1) / 2
+				if val, matchedCount, ok := unicodeConjTrie.matchLongestJoined(cons[pos:], runeHasanta, 4); ok {
 					glyphs = append(glyphs, bijoyGlyph{
 						code: val.forVariant(variant),
 						kind: glyphLigature,
@@ -489,7 +630,7 @@ func buildClusterGlyphs(cons []rune, variant BijoyVariant) []bijoyGlyph {
 				if !hasSecond {
 					if h, ok := resolveFirstHalf(c, nx); ok {
 						glyphs = append(glyphs, bijoyGlyph{
-							code: string(h),
+							code: runeStr(h),
 							kind: glyphHalf,
 							cons: c,
 						})
@@ -502,7 +643,7 @@ func buildClusterGlyphs(cons []rune, variant BijoyVariant) []bijoyGlyph {
 
 			full := unicodeConsonants[c]
 			glyphs = append(glyphs, bijoyGlyph{
-				code: string(full),
+				code: runeStr(full),
 				kind: glyphFull,
 				cons: c,
 			})
@@ -515,7 +656,7 @@ func buildClusterGlyphs(cons []rune, variant BijoyVariant) []bijoyGlyph {
 		if pos+1 < n {
 			if code, ok := resolveSecondHalfTwo(cons[pos], cons[pos+1]); ok {
 				glyphs = append(glyphs, bijoyGlyph{
-					code: string(code),
+					code: runeStr(code),
 					kind: glyphSecond,
 					cons: cons[pos+1],
 				})
@@ -525,7 +666,7 @@ func buildClusterGlyphs(cons []rune, variant BijoyVariant) []bijoyGlyph {
 		}
 		if code, ok := resolveSecondHalf(cons[pos], prev, variant); ok {
 			glyphs = append(glyphs, bijoyGlyph{
-				code: string(code),
+				code: runeStr(code),
 				kind: glyphSecond,
 				cons: cons[pos],
 			})
@@ -544,13 +685,12 @@ func buildClusterGlyphs(cons []rune, variant BijoyVariant) []bijoyGlyph {
 }
 
 func hasSecondHalf(c rune) bool {
-	_, ok := unicodeSecondHalf[string(c)]
+	_, ok := unicodeSecondHalfRune[c]
 	return ok
 }
 
 func hasSecondHalfTwo(c1, c2 rune) bool {
-	_, ok := unicodeSecondHalf[string([]rune{c1, c2})]
-	return ok
+	return (c1 == 'ক' && c2 == 'র') || (c1 == 'ত' && c2 == 'র') || (c1 == 'ভ' && c2 == 'র')
 }
 
 func resolveFirstHalf(c, next rune) (rune, bool) {
@@ -587,7 +727,7 @@ func resolveSecondHalfTwo(c1, c2 rune) (rune, bool) {
 }
 
 func resolveSecondHalf(c rune, prev *bijoyGlyph, variant BijoyVariant) (rune, bool) {
-	base, ok := unicodeSecondHalf[string(c)]
+	base, ok := unicodeSecondHalfRune[c]
 	if !ok {
 		return 0, false
 	}
@@ -638,4 +778,22 @@ func resolveSecondHalf(c rune, prev *bijoyGlyph, variant BijoyVariant) (rune, bo
 	default:
 		return base, true
 	}
+}
+
+var bijoySingleRuneStrings = map[rune]string{
+	'K': "K", 'L': "L", 'M': "M", 'N': "N", 'O': "O", 'P': "P", 'Q': "Q", 'R': "R", 'S': "S", 'T': "T",
+	'U': "U", 'V': "V", 'W': "W", 'X': "X", 'Y': "Y", 'Z': "Z", '_': "_", '`': "`", 'a': "a", 'b': "b",
+	'c': "c", 'd': "d", 'e': "e", 'f': "f", 'g': "g", 'h': "h", 'i': "i", 'j': "j", 'k': "k", 'l': "l",
+	'm': "m", 'n': "n", 'o': "o", 'p': "p", 'q': "q", '^': "^", '&': "&",
+	'¤': "¤", '®': "®", '¯': "¯", 'š': "š", '›': "›", '˜': "˜", '™': "™", '•': "•", '”': "”",
+	'¨': "¨", 'ª': "ª", 'Ö': "Ö", '«': "«", 'Ÿ': "Ÿ", '¡': "¡", '¦': "¦", '¢': "¢", '£': "£",
+	'¥': "¥", '§': "§", '¬': "¬", 'ø': "ø", 'œ': "œ", 'è': "è", 'ú': "ú", '‹': "‹", 'Œ': "Œ",
+	'¿': "¿", 'Í': "Í", '—': "—", '’': "’",
+}
+
+func runeStr(r rune) string {
+	if s, ok := bijoySingleRuneStrings[r]; ok {
+		return s
+	}
+	return string(r)
 }

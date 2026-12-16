@@ -150,6 +150,40 @@ func (t *runeTrie[T]) matchLongest(s string) (val T, byteLen int, ok bool) {
 	return val, byteLen, ok
 }
 
+// matchLongestJoined finds the longest conjunct key joined by sep among cons[0..min(maxK, len(cons))].
+// It allocates nothing and returns the matched value, consonant count consumed, and whether a match occurred.
+func (t *runeTrie[T]) matchLongestJoined(cons []rune, sep rune, maxK int) (val T, matchedCons int, ok bool) {
+	node := t.root
+	limit := len(cons)
+	if limit > maxK {
+		limit = maxK
+	}
+	for k := 0; k < limit; k++ {
+		if k > 0 {
+			if node.children == nil {
+				break
+			}
+			node = node.children[sep]
+			if node == nil {
+				break
+			}
+		}
+		if node.children == nil {
+			break
+		}
+		node = node.children[cons[k]]
+		if node == nil {
+			break
+		}
+		if node.hasValue {
+			val = node.value
+			matchedCons = k + 1
+			ok = true
+		}
+	}
+	return val, matchedCons, ok
+}
+
 // cp1252C1Table maps C1 control characters U+0080..U+009F (index = code - 0x80)
 // to their Windows-1252 equivalents for PDF / Latin-1 artifact folding.
 var cp1252C1Table = [32]rune{
@@ -574,22 +608,19 @@ var unicodeFirstHalf = map[rune]rune{
 	'দ': '˜', // '™' before ভ
 }
 
-var unicodeSecondHalf = map[string]rune{
-	"য":   '¨',
-	"র":   'ª',
-	"ব":   '¡',
-	"ম":   '¥',
-	"ল":   'ø',
-	"ন":   'œ',
-	"ণ":   'è',
-	"ক":   '‹',
-	"ত":   'Í',
-	"থ":   '’',
-	"ভ":   '¢',
-	"প":   'ú',
-	"ক্র": 'Œ',
-	"ত্র": '¿',
-	"ভ্র": '£',
+var unicodeSecondHalfRune = map[rune]rune{
+	'য': '¨',
+	'র': 'ª',
+	'ব': '¡',
+	'ম': '¥',
+	'ল': 'ø',
+	'ন': 'œ',
+	'ণ': 'è',
+	'ক': '‹',
+	'ত': 'Í',
+	'থ': '’',
+	'ভ': '¢',
+	'প': 'ú',
 }
 
 // wideKarConsonants lists consonants that take wide below-base kars (y, ~, „).
